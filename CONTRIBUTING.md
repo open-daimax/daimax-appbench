@@ -23,14 +23,19 @@ We follow a standard GitHub workflow:
 
 ## Development Setup
 
-Clone your fork and install the project in editable mode with development
-dependencies:
+From the root of your clone, create a virtual environment with Python 3.10
+or newer. On macOS or Linux, run:
 
 ```bash
-pip install -e ".[dev]"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+evalapp --help
 ```
 
-This installs the package along with the tools needed for testing and linting.
+On Windows PowerShell, create the environment with `py -m venv .venv`
+and activate it with `.\.venv\Scripts\Activate.ps1` before running the
+same install and help commands.
 
 ## Code Style
 
@@ -45,10 +50,17 @@ This installs the package along with the tools needed for testing and linting.
 
 - **All new features must include tests.** Bug fixes should include a
   regression test that fails before the fix and passes after.
-- Run the full test suite before submitting your changes:
+- While iterating, run the tests for the component you changed. For example,
+  to check configuration loading:
 
   ```bash
-  pytest
+  python -m pytest tests/test_config.py -q
+  ```
+
+- Run the full suite using the same options as CI before submitting:
+
+  ```bash
+  python -m pytest --tb=short -q
   ```
 
 - Ensure all tests pass locally. PRs with failing tests will not be merged.
