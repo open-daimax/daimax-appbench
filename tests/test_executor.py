@@ -24,6 +24,15 @@ from evalapp.benchset.testcases.models import TestCase
 from evalapp.utils.process import StreamingResult
 
 
+def test_report_cache_is_unique_for_executors_started_in_same_second(tmp_path: Path) -> None:
+    with patch("evalapp.evaluation.runner.executor.datetime") as clock:
+        clock.now.return_value = datetime(2026, 1, 1)
+        first = TestExecutor(ai_ui_test_dir=tmp_path)
+        second = TestExecutor(ai_ui_test_dir=tmp_path)
+
+    assert first._reports_cache_root != second._reports_cache_root
+
+
 def _make_test_cases():
     """创建测试用例列表。"""
     return [
