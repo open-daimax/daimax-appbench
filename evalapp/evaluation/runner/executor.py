@@ -8,6 +8,7 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
+from uuid import uuid4
 
 from .state import (
     CommandResult,
@@ -146,7 +147,7 @@ class TestExecutor:
         # ever references this private location (never the shared
         # midscene_run/report folder that accumulates historical files).
         instance_tag = (
-            f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_pid{os.getpid()}"
+            f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_pid{os.getpid()}_{uuid4().hex}"
         )
         self._reports_cache_root: Path = _DEFAULT_REPORTS_CACHE_ROOT / instance_tag
 
