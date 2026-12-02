@@ -43,9 +43,9 @@ def dumps(
     sort_keys: bool = False,
 ) -> str:
     """序列化为 ``str``，签名兼容标准库 ``json.dumps``。"""
-    if HAS_ORJSON and not ensure_ascii:
+    if HAS_ORJSON and not ensure_ascii and indent in (None, 2):
         opt = 0
-        if indent and indent > 0:
+        if indent == 2:
             opt |= _orjson.OPT_INDENT_2  # orjson 仅支持 indent=2
         if sort_keys:
             opt |= _orjson.OPT_SORT_KEYS
@@ -95,9 +95,9 @@ def write_json(
     """序列化并写入文件，默认输出格式对齐 ``json.dump(..., indent=2, ensure_ascii=False)``。"""
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    if HAS_ORJSON and not ensure_ascii:
+    if HAS_ORJSON and not ensure_ascii and indent in (None, 2):
         opt = 0
-        if indent and indent > 0:
+        if indent == 2:
             opt |= _orjson.OPT_INDENT_2
         if sort_keys:
             opt |= _orjson.OPT_SORT_KEYS
