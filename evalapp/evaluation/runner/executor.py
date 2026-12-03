@@ -115,9 +115,6 @@ class TestExecutor:
             self.android_output_format = config.build_app.android_output_format
             self.ios_output_format = config.build_app.ios_output_format
             self.stream_output = config.stream_output
-            # 确保内置ai-ui-test已初始化
-            if self.ai_ui_test_dir == _BUILTIN_AI_UI_TEST_DIR:
-                ensure_ai_ui_test_ready(self.ai_ui_test_dir)
         else:
             self.ai_ui_test_dir = ai_ui_test_dir or _DEFAULT_AI_UI_TEST_DIR
             self.timeout = timeout or 300

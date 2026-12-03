@@ -17,11 +17,21 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from evalapp.config import Config
 from evalapp.evaluation.runner.executor import TestExecutor
 from evalapp.evaluation.runner.test_phase import run_single_test
 from evalapp.evaluation.runner.state import ExecutionResult
 from evalapp.benchset.testcases.models import TestCase
 from evalapp.utils.process import StreamingResult
+
+
+def test_configured_executor_checks_bundled_runner_once() -> None:
+    config = Config()
+    config.ai_ui_test.script_dir = ""
+    with patch("evalapp.evaluation.runner.executor.ensure_ai_ui_test_ready") as check_ready:
+        executor = TestExecutor(config=config)
+
+    check_ready.assert_called_once_with(executor.ai_ui_test_dir)
 
 
 def test_report_cache_is_unique_for_executors_started_in_same_second(tmp_path: Path) -> None:
