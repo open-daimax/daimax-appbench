@@ -12,14 +12,6 @@
 
 [English](README.md) | 中文
 
-<a href="https://star-history.com/#open-daimax/daimax-appbench&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=open-daimax/daimax-appbench&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=open-daimax/daimax-appbench&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=open-daimax/daimax-appbench&type=Date" />
- </picture>
-</a>
-
 </div>
 
 <div align="center">
