@@ -200,15 +200,13 @@ def evaluate_cmd(
         if workspace:
             console.print("[red]--url/--apk/--app/--project 与 --workspace 互斥，请选择一种模式[/red]")
             return
-        if not sample_id and not sample_ids:
-            console.print("[red]artifact 模式必须指定 --sample-id 或 --sample-ids[/red]")
-            return
+        target_ids = [s.strip() for s in (sample_ids or sample_id or "").split(",") if s.strip()]
+        if not target_ids:
+            raise click.UsageError("artifact 模式必须指定 --sample-id 或 --sample-ids")
 
         output = output_dir or config.artifact_workspace_path
         output.mkdir(parents=True, exist_ok=True)
         workspace = output
-
-        target_ids = [s.strip() for s in (sample_ids or sample_id).split(",") if s.strip()]
 
         console.print("[bold blue]评测产物[/bold blue]")
         if url:

@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 import pytest
@@ -52,6 +53,19 @@ def _make_eval_run():
 
 class TestCliEvaluateSamples:
     """测试 CLI evaluate 子命令。"""
+
+    @pytest.mark.parametrize("sample_args", [[], ["--sample-ids", " , "]])
+    def test_artifact_requires_sample_id(
+        self, cli_runner: CliRunner, tmp_path: Path, sample_args: list[str],
+    ) -> None:
+        output = tmp_path / "results"
+        result = cli_runner.invoke(main, [
+            "evaluate", "--url", "https://example.org", "--output", str(output), *sample_args,
+        ])
+
+        assert result.exit_code == 2
+        assert "--sample-ids" in result.output
+        assert not output.exists()
 
     def test_cli_evaluate_samples_whitebox(self, cli_runner, tmp_path):
         """白盒测试: evaluate 命令应调用 EvaluationService.run_evaluation。"""
