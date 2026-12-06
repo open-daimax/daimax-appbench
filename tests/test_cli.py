@@ -67,6 +67,20 @@ class TestCliEvaluateSamples:
         assert "--sample-ids" in result.output
         assert not output.exists()
 
+    @pytest.mark.parametrize("conflict", ["--project", "--workspace"])
+    def test_artifact_rejects_conflicting_targets(
+        self, cli_runner: CliRunner, tmp_path: Path, conflict: str,
+    ) -> None:
+        output = tmp_path / "results"
+        result = cli_runner.invoke(main, [
+            "evaluate", "--url", "https://example.org", conflict, str(tmp_path),
+            "--sample-id", "sample", "--output", str(output),
+        ])
+
+        assert result.exit_code == 2
+        assert conflict in result.output
+        assert not output.exists()
+
     def test_cli_evaluate_samples_whitebox(self, cli_runner, tmp_path):
         """白盒测试: evaluate 命令应调用 EvaluationService.run_evaluation。"""
         # 创建模拟执行计划文件

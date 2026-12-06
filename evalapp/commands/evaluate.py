@@ -185,7 +185,7 @@ def evaluate_cmd(
     要求 workspace/{sample}/generated_projects/{platform}/ 目录已存在。
 
     支持三种模式：
-      1. artifact-direct：直接传入 --url/--apk/--app/--project 产物（无需 workspace）
+      1. artifact-direct：从 --url/--apk/--app/--project 中选择一个产物（无需 workspace）
       2. 高级模式：--workspace + --exec-plan
       3. 快捷模式：--workspace + --samples-dir + --platform
     """
@@ -193,13 +193,14 @@ def evaluate_cmd(
 
     config: Config = ctx.obj["config"]
 
-    has_artifact = any([url, apk, app_path, project_path])
+    artifact_count = sum(bool(target) for target in (url, apk, app_path, project_path))
 
-    if has_artifact:
+    if artifact_count:
         # ===== Artifact-Direct 模式 =====
+        if artifact_count > 1:
+            raise click.UsageError("--url/--apk/--app/--project 只能选择一个评测产物")
         if workspace:
-            console.print("[red]--url/--apk/--app/--project 与 --workspace 互斥，请选择一种模式[/red]")
-            return
+            raise click.UsageError("--url/--apk/--app/--project 与 --workspace 互斥，请选择一种模式")
         target_ids = [s.strip() for s in (sample_ids or sample_id or "").split(",") if s.strip()]
         if not target_ids:
             raise click.UsageError("artifact 模式必须指定 --sample-id 或 --sample-ids")
