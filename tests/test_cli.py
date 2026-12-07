@@ -81,6 +81,22 @@ class TestCliEvaluateSamples:
         assert conflict in result.output
         assert not output.exists()
 
+    @pytest.mark.parametrize(("extra_args", "expected_filter"), [
+        ([], "first"),
+        (["--sample-ids", "second,third"], "second,third"),
+    ])
+    def test_quick_mode_sample_filter(
+        self, cli_runner: CliRunner, tmp_path: Path, extra_args: list[str], expected_filter: str,
+    ) -> None:
+        with patch("evalapp.commands.evaluate.auto_plan_from_dir", return_value=([], [])) as plan:
+            result = cli_runner.invoke(main, [
+                "evaluate", "--workspace", str(tmp_path), "--samples-dir", str(tmp_path),
+                "--platform", "web", "--sample-id", "first", *extra_args,
+            ])
+
+        assert result.exit_code == 0, result.output
+        assert plan.call_args.kwargs["sample_ids"] == expected_filter
+
     def test_cli_evaluate_samples_whitebox(self, cli_runner, tmp_path):
         """白盒测试: evaluate 命令应调用 EvaluationService.run_evaluation。"""
         # 创建模拟执行计划文件

@@ -290,7 +290,7 @@ def evaluate_cmd(
         console.print(f"  样本目录: {samples_dir}")
         console.print(f"  目标平台: {platform} → {internal_platform}\n")
         sample_platform_tasks, samples_dirs = auto_plan_from_dir(
-            samples_dir, internal_platform, sample_ids=sample_ids,
+            samples_dir, internal_platform, sample_ids=sample_ids or sample_id,
         )
         if not sample_platform_tasks:
             console.print("[red]未找到匹配的测试样本[/red]")
