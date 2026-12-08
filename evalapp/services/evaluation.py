@@ -1239,7 +1239,6 @@ class EvaluationService:
         from ..benchset.samples.store import SampleStore
         from ..benchset.testcases.store import TestCaseStore
         from ..utils.json_io import read_json as _read_json
-        from ..utils.json_io import write_json as _write_json
         from ..workspace.paths import is_expo_platform, resolve_generated_project_dir
 
         def _say(msg: str) -> None:
@@ -1354,8 +1353,7 @@ class EvaluationService:
             sample_report_data["sample_id"] = sid
             sample_report_data["generator"] = generator_name
 
-            sample_report_path.parent.mkdir(parents=True, exist_ok=True)
-            _write_json(sample_report_path, sample_report_data, indent=2)
+            atomic_write_json(sample_report_path, sample_report_data)
             _say(f"[dim]已更新 {sid}/sample_report.json[/dim]")
 
         # 合并各 retest 样本的分散数据到自包含 sample_report.json
