@@ -69,7 +69,7 @@ evalapp evaluate --workspace <path> --exec-plan <file> [OPTIONS]
 | `--sample-ids` | 样本 ID 列表，逗号分隔（默认执行计划中的全部样本） |
 | `--sample-id` | 单个样本 ID（已弃用，请使用 `--sample-ids`） |
 | `--generator` | 生成器名称（默认从工作区目录名推断） |
-| `--workers` | 并发评测线程数（默认 1） |
+| `--workers` | 并发评测线程数（正整数，默认 1） |
 | `--show-browser` | 显示浏览器界面（有头模式），默认无头 |
 | `--no-uninstall` | 评测完成后不卸载应用 |
 | `--no-open-report` | 禁止自动打开浏览器查看报告 |

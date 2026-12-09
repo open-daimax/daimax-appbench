@@ -69,7 +69,7 @@ evalapp evaluate --workspace <path> --exec-plan <file> [OPTIONS]
 | `--sample-ids` | Comma-separated sample ID list (defaults to all samples in plan) |
 | `--sample-id` | Single sample ID (deprecated, use `--sample-ids`) |
 | `--generator` | Generator name (default: inferred from workspace directory name) |
-| `--workers` | Concurrent evaluation threads (default: 1) |
+| `--workers` | Concurrent evaluation threads (positive integer, default: 1) |
 | `--show-browser` | Show browser UI (headed mode); default is headless |
 | `--no-uninstall` | Keep app installed after evaluation |
 | `--no-open-report` | Don't auto-open report in browser |

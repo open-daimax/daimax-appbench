@@ -133,7 +133,7 @@ def _print_run_summary(run) -> None:
     default=None,
     help="生成器名称（默认: 从工作区目录名推断）",
 )
-@click.option("--workers", type=int, default=1, show_default=True, help="并发评测线程数")
+@click.option("--workers", type=click.IntRange(min=1), default=1, show_default=True, help="并发评测线程数")
 @click.option("--no-open-report", is_flag=True, help="禁止自动打开浏览器查看报告")
 @click.option("--no-uninstall", is_flag=True, help="评测完成后不卸载应用")
 @click.option("--show-browser", is_flag=True,

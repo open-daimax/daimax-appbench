@@ -54,6 +54,14 @@ def _make_eval_run():
 class TestCliEvaluateSamples:
     """测试 CLI evaluate 子命令。"""
 
+    @pytest.mark.parametrize("workers", ["0", "-1"])
+    def test_evaluate_rejects_nonpositive_workers(
+        self, cli_runner: CliRunner, workers: str,
+    ) -> None:
+        result = cli_runner.invoke(main, ["evaluate", "--workers", workers])
+        assert result.exit_code == 2
+        assert "--workers" in result.output
+
     @pytest.mark.parametrize("sample_args", [[], ["--sample-ids", " , "]])
     def test_artifact_requires_sample_id(
         self, cli_runner: CliRunner, tmp_path: Path, sample_args: list[str],
