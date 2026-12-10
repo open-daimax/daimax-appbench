@@ -21,7 +21,7 @@ The primary command for running evaluations. Supports three modes:
 
 #### Artifact Mode (Recommended)
 
-Evaluate a pre-built artifact directly:
+Choose one artifact and specify at least one sample ID. Use `--output` to choose where to save the evaluation.
 
 ```bash
 # Web application (URL)
@@ -61,14 +61,14 @@ evalapp evaluate --workspace <path> --exec-plan <file> [OPTIONS]
 | `--apk` | Pre-built Android APK path (artifact mode) |
 | `--app` | Pre-built iOS .app path (artifact mode) |
 | `--project` | Source code project directory (artifact mode, requires `--platform`) |
-| `--output` | Results output directory (artifact mode, default: `./eval_output`) |
-| `--workspace` | Existing workspace directory path (optional in artifact mode) |
+| `--output` | Artifact output directory. Defaults to `<workspace_root>/evaluations` (normally `~/eval_app_factory/evaluations`). |
+| `--workspace` | Existing workspace for batch or execution plan mode. Mutually exclusive with artifact flags. |
 | `--samples-dir` | Sample dataset directory (batch mode, mutually exclusive with `--exec-plan`) |
 | `--exec-plan` | Execution plan YAML path (mutually exclusive with `--samples-dir`) |
 | `--platform` | Target platform: `web` / `android` / `ios` |
-| `--sample-ids` | Comma-separated sample ID list (defaults to all samples in plan) |
+| `--sample-ids` | Comma-separated sample IDs. Artifact mode requires a selection. Batch and execution plan modes default to all matching samples. |
 | `--sample-id` | Single sample ID (deprecated, use `--sample-ids`) |
-| `--generator` | Generator name (default: inferred from workspace directory name) |
+| `--generator` | Generator name. Defaults to `external` in artifact mode and is inferred from the workspace in other modes. |
 | `--workers` | Concurrent evaluation threads (positive integer, default: 1) |
 | `--show-browser` | Show browser UI (headed mode); default is headless |
 | `--no-uninstall` | Keep app installed after evaluation |

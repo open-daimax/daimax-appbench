@@ -104,7 +104,7 @@ def _print_run_summary(run) -> None:
     required=False,
     default=None,
     type=click.Path(path_type=Path, file_okay=False, dir_okay=True),
-    help="已有工程目录路径（artifact 模式下可省略）",
+    help="已有工程目录路径（批量或执行计划模式使用，与产物参数互斥）",
 )
 @click.option(
     "--exec-plan",
@@ -124,14 +124,14 @@ def _print_run_summary(run) -> None:
 @click.option(
     "--sample-ids",
     default=None,
-    help="指定样本ID列表，逗号分隔（默认: 执行计划中的全部样本）",
+    help="样本 ID 列表，逗号分隔。产物模式必须指定样本，其他模式默认选择全部匹配样本",
 )
 @click.option("--platform", type=click.Choice(["web", "android", "ios"], case_sensitive=False), default=None, help="目标平台 (web/android/ios)")
 @click.option(
     "--generator",
     "generator_name",
     default=None,
-    help="生成器名称（默认: 从工作区目录名推断）",
+    help="生成器名称（产物模式默认 external，其他模式从工作区推断）",
 )
 @click.option("--workers", type=click.IntRange(min=1), default=1, show_default=True, help="并发评测线程数")
 @click.option("--no-open-report", is_flag=True, help="禁止自动打开浏览器查看报告")

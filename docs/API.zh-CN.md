@@ -21,7 +21,7 @@
 
 #### 产物模式（推荐）
 
-直接评测预构建产物：
+选择一种产物并指定至少一个样本 ID。可用 `--output` 指定评测结果的保存目录。
 
 ```bash
 # Web 应用（URL）
@@ -61,14 +61,14 @@ evalapp evaluate --workspace <path> --exec-plan <file> [OPTIONS]
 | `--apk` | 预构建 Android APK 路径（产物模式） |
 | `--app` | 预构建 iOS .app 路径（产物模式） |
 | `--project` | 源码项目目录（产物模式，需配合 `--platform`） |
-| `--output` | 结果输出目录（产物模式默认 `./eval_output`） |
-| `--workspace` | 已有工程目录路径（产物模式可省略） |
+| `--output` | 产物评测的输出目录，默认为 `<workspace_root>/evaluations`，通常是 `~/eval_app_factory/evaluations`。 |
+| `--workspace` | 批量模式和执行计划模式使用的工作区，与产物参数互斥。 |
 | `--samples-dir` | 样本集目录（批量模式必填，与 `--exec-plan` 二选一） |
 | `--exec-plan` | 执行计划 YAML 路径（与 `--samples-dir` 二选一） |
 | `--platform` | 目标平台：`web` / `android` / `ios` |
-| `--sample-ids` | 样本 ID 列表，逗号分隔（默认执行计划中的全部样本） |
+| `--sample-ids` | 样本 ID 列表，逗号分隔。产物模式必须指定样本，批量模式和执行计划模式默认评测全部匹配的样本。 |
 | `--sample-id` | 单个样本 ID（已弃用，请使用 `--sample-ids`） |
-| `--generator` | 生成器名称（默认从工作区目录名推断） |
+| `--generator` | 生成器名称。产物模式默认为 `external`，其他模式从工作区推断。 |
 | `--workers` | 并发评测线程数（正整数，默认 1） |
 | `--show-browser` | 显示浏览器界面（有头模式），默认无头 |
 | `--no-uninstall` | 评测完成后不卸载应用 |
