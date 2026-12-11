@@ -54,6 +54,20 @@ def _make_eval_run():
 class TestCliEvaluateSamples:
     """测试 CLI evaluate 子命令。"""
 
+    @pytest.mark.parametrize("command", ["evaluate", "retest"])
+    def test_missing_samples_dir_is_a_usage_error(
+        self, cli_runner: CliRunner, tmp_path: Path, command: str,
+    ) -> None:
+        missing = tmp_path / "missing-dataset"
+        result = cli_runner.invoke(main, [
+            command, "--workspace", str(tmp_path), "--platform", "web",
+            "--sample-id", "sample", "--samples-dir", str(missing),
+        ])
+
+        assert result.exit_code == 2
+        assert "--samples-dir" in result.output
+        assert missing.name in result.output
+
     @pytest.mark.parametrize("workers", ["0", "-1"])
     def test_evaluate_rejects_nonpositive_workers(
         self, cli_runner: CliRunner, workers: str,
