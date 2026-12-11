@@ -116,7 +116,7 @@ def _print_run_summary(run) -> None:
 )
 @click.option(
     "--samples-dir",
-    type=click.Path(path_type=Path, file_okay=False, dir_okay=True),
+    type=click.Path(exists=True, path_type=Path, file_okay=False, dir_okay=True),
     default=None,
     help="样本集目录（快捷模式必填，如 ./dataset/V2/beverage 或 ./dataset/V2/）",
 )
@@ -342,7 +342,7 @@ def evaluate_cmd(
 )
 @click.option(
     "--samples-dir",
-    type=click.Path(path_type=Path, file_okay=False, dir_okay=True),
+    type=click.Path(exists=True, path_type=Path, file_okay=False, dir_okay=True),
     default=None,
     help="样本集目录（用于加载样本定义和测试用例，也可由 --exec-plan 推断）",
 )
