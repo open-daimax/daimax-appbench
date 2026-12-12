@@ -109,7 +109,7 @@ evalapp retest --workspace <path> --sample-ids <id1>,<id2> --exec-plan <file> [O
 | `--sample-ids` | Comma-separated sample IDs (multi-sample mode) |
 | `--platform` | Target platform (required in single-sample mode) |
 | `--exec-plan` | Execution plan YAML (recommended for multi-sample mode) |
-| `--test-case-ids` | Comma-separated test case IDs to re-run (single-sample mode only) |
+| `--test-case-ids` | In single-sample mode, supply at least one test case ID, comma-separated. Omit to re-run all cases. |
 
 ### `evalapp report`
 

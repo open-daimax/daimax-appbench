@@ -109,7 +109,7 @@ evalapp retest --workspace <path> --sample-ids <id1>,<id2> --exec-plan <file> [O
 | `--sample-ids` | 多样本批量模式：逗号分隔的样本 ID 列表 |
 | `--platform` | 目标平台（单样本模式必填） |
 | `--exec-plan` | 执行计划 YAML（多样本模式推荐） |
-| `--test-case-ids` | 指定重跑的用例 ID 列表（逗号分隔，仅单样本模式生效） |
+| `--test-case-ids` | 单样本模式下，至少指定一个用例 ID，多个 ID 用逗号分隔。省略此参数时重跑全部用例。 |
 
 ### `evalapp report`
 

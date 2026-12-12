@@ -370,11 +370,13 @@ def retest_cmd(
 
     # 解析 test_case_ids
     parsed_test_case_ids: list[str] | None = None
-    if test_case_ids:
+    if test_case_ids is not None:
         if not sample_id or sample_ids:
             console.print("[yellow]警告: --test-case-ids 仅在单样本模式(--sample-id)下生效，已忽略[/yellow]")
         else:
             parsed_test_case_ids = [tc.strip() for tc in test_case_ids.split(",") if tc.strip()]
+            if not parsed_test_case_ids:
+                raise click.UsageError("--test-case-ids 必须包含至少一个用例 ID")
 
     if not sample_id and not sample_ids:
         console.print("[red]请指定 --sample-id 或 --sample-ids[/red]")

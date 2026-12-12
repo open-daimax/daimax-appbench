@@ -51,6 +51,21 @@ def _make_eval_run():
     return run
 
 
+@pytest.mark.parametrize("case_ids", ["", " , , "])
+def test_retest_rejects_empty_case_selection(
+    cli_runner: CliRunner, tmp_path: Path, case_ids: str,
+) -> None:
+    with patch("evalapp.commands.evaluate.EvaluationService.retest_samples") as retest:
+        result = cli_runner.invoke(main, [
+            "retest", "--workspace", str(tmp_path), "--samples-dir", str(tmp_path),
+            "--sample-id", "sample", "--platform", "web", "--test-case-ids", case_ids,
+        ])
+
+    retest.assert_not_called()
+    assert result.exit_code == 2
+    assert "--test-case-ids" in result.output
+
+
 class TestCliEvaluateSamples:
     """测试 CLI evaluate 子命令。"""
 
