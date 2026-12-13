@@ -206,7 +206,6 @@ def evaluate_cmd(
             raise click.UsageError("artifact 模式必须指定 --sample-id 或 --sample-ids")
 
         output = output_dir or config.artifact_workspace_path
-        output.mkdir(parents=True, exist_ok=True)
         workspace = output
 
         console.print("[bold blue]评测产物[/bold blue]")

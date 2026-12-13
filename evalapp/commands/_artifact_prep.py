@@ -45,6 +45,9 @@ def prepare_artifact_workspace(
     - project + target_platform → 必须提供，用于确定目标平台与目录结构
     - apk / app 模式隐式确定平台，忽略 target_platform
     """
+    if project and not target_platform:
+        raise click.UsageError("--project 模式必须指定 --platform (web/android/ios)")
+
     sample_dir = output_dir / sample_id
     sample_dir.mkdir(parents=True, exist_ok=True)
 
@@ -84,8 +87,6 @@ def prepare_artifact_workspace(
         }, ensure_ascii=False, indent=2), encoding="utf-8")
 
     elif project:
-        if not target_platform:
-            raise click.UsageError("--project 模式必须指定 --platform (web/android/ios)")
         internal_platform = resolve_platform(target_platform)
         project_dir = _resolve_project_dir(sample_dir, internal_platform)
         # 创建符号链接或拷贝
