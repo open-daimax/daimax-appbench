@@ -104,6 +104,21 @@ class TestCliEvaluateSamples:
         assert "--sample-ids" in result.output
         assert not output.exists()
 
+    def test_project_requires_platform_before_creating_output(
+        self, cli_runner: CliRunner, tmp_path: Path,
+    ) -> None:
+        project = tmp_path / "source"
+        project.mkdir()
+        output = tmp_path / "results"
+        result = cli_runner.invoke(main, [
+            "evaluate", "--project", str(project), "--sample-ids", "sample",
+            "--output", str(output),
+        ])
+
+        assert result.exit_code == 2
+        assert "--platform" in result.output
+        assert not output.exists()
+
     @pytest.mark.parametrize("conflict", ["--project", "--workspace"])
     def test_artifact_rejects_conflicting_targets(
         self, cli_runner: CliRunner, tmp_path: Path, conflict: str,
