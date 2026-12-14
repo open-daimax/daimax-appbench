@@ -53,8 +53,7 @@ def prepare_artifact_workspace(
 
     if url:
         internal_platform = resolve_platform(target_platform) if target_platform else "expo_web"
-        project_dir = _resolve_project_dir(sample_dir, internal_platform)
-        project_dir.mkdir(parents=True, exist_ok=True)
+        project_dir = _prepare_marker_dir(sample_dir, internal_platform)
         # 写 generation.json with h5_url（executor 读取此字段命中 h5_url 分支）
         gen_json = sample_dir / "generation.json"
         gen_json.write_text(json.dumps({
@@ -66,8 +65,7 @@ def prepare_artifact_workspace(
 
     elif apk:
         internal_platform = "expo_android"
-        project_dir = _resolve_project_dir(sample_dir, internal_platform)
-        project_dir.mkdir(parents=True, exist_ok=True)
+        project_dir = _prepare_marker_dir(sample_dir, internal_platform)
         # 写 .package_installed marker
         marker = project_dir / ".package_installed"
         marker.write_text(json.dumps({
@@ -77,8 +75,7 @@ def prepare_artifact_workspace(
 
     elif app:
         internal_platform = "expo_ios"
-        project_dir = _resolve_project_dir(sample_dir, internal_platform)
-        project_dir.mkdir(parents=True, exist_ok=True)
+        project_dir = _prepare_marker_dir(sample_dir, internal_platform)
         # 写 .package_installed marker（executor 对 iOS 同样使用 apk_path 字段）
         marker = project_dir / ".package_installed"
         marker.write_text(json.dumps({
@@ -186,6 +183,15 @@ def discover_and_build_tasks(
         })
 
     return all_dirs, tasks
+
+
+def _prepare_marker_dir(sample_dir: Path, internal_platform: str) -> Path:
+    """Keep artifact markers in the workspace when switching from a linked project."""
+    project_dir = _resolve_project_dir(sample_dir, internal_platform)
+    if project_dir.is_symlink():
+        project_dir.unlink()
+    project_dir.mkdir(parents=True, exist_ok=True)
+    return project_dir
 
 
 def _resolve_project_dir(sample_dir: Path, internal_platform: str) -> Path:
