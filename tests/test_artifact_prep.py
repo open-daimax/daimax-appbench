@@ -26,3 +26,24 @@ def test_artifact_markers_stay_out_of_previous_source_project(
     assert (source / marker).read_text(encoding="utf-8") == "original"
     assert not project_dir.is_symlink()
     assert str(artifact) in (project_dir / marker).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("broken", [False, True])
+def test_project_replaces_previous_link(tmp_path: Path, broken: bool) -> None:
+    output = tmp_path / "output"
+    link = output / "sample" / "generated_projects" / "expo"
+    link.parent.mkdir(parents=True)
+    previous = tmp_path / "previous"
+    if not broken:
+        previous.mkdir()
+        (previous / "source.txt").write_text("original", encoding="utf-8")
+    link.symlink_to(previous, target_is_directory=True)
+    current = tmp_path / "current"
+    current.mkdir()
+
+    prepare_artifact_workspace(output, "sample", project=current, target_platform="web")
+
+    assert link.is_symlink()
+    assert link.resolve() == current.resolve()
+    if not broken:
+        assert (previous / "source.txt").read_text(encoding="utf-8") == "original"
