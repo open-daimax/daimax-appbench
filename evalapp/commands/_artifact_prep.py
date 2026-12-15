@@ -17,6 +17,7 @@ import click
 from ..platforms import resolve_platform
 from ..utils.logging import get_logger
 from ..utils.paths import get_project_root
+from ..workspace._safe_io import atomic_replace_symlink
 from ..workspace.paths import EXPO_SHARED_DIR, is_expo_platform
 
 logger = get_logger(__name__)
@@ -86,14 +87,16 @@ def prepare_artifact_workspace(
     elif project:
         internal_platform = resolve_platform(target_platform)
         project_dir = _resolve_project_dir(sample_dir, internal_platform)
-        # 创建符号链接或拷贝
-        if project_dir.exists():
-            shutil.rmtree(project_dir)
-        try:
-            os.symlink(project.resolve(), project_dir)
-        except OSError:
-            # 跨分区或权限不足时 fallback 到 copytree
-            shutil.copytree(project, project_dir)
+        if project_dir.is_symlink():
+            atomic_replace_symlink(project_dir, str(project.resolve()))
+        else:
+            if project_dir.exists():
+                shutil.rmtree(project_dir)
+            try:
+                os.symlink(project.resolve(), project_dir)
+            except OSError:
+                # 跨分区或权限不足时 fallback 到 copytree
+                shutil.copytree(project, project_dir)
 
     else:
         raise ValueError("必须指定 --url, --apk, --app 或 --project 之一")
