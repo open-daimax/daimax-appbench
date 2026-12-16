@@ -92,8 +92,9 @@ def prepare_artifact_workspace(
         else:
             if project_dir.exists():
                 shutil.rmtree(project_dir)
+            project_dir.parent.mkdir(parents=True, exist_ok=True)
             try:
-                os.symlink(project.resolve(), project_dir)
+                os.symlink(project.resolve(), project_dir, target_is_directory=True)
             except OSError:
                 # 跨分区或权限不足时 fallback 到 copytree
                 shutil.copytree(project, project_dir)

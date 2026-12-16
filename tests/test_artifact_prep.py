@@ -47,3 +47,24 @@ def test_project_replaces_previous_link(tmp_path: Path, broken: bool) -> None:
     assert link.resolve() == current.resolve()
     if not broken:
         assert (previous / "source.txt").read_text(encoding="utf-8") == "original"
+
+
+@pytest.mark.parametrize("allow_links", [True, False])
+def test_fresh_project_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, allow_links: bool,
+) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "app.txt").write_text("demo", encoding="utf-8")
+    output = tmp_path / "output"
+    if not allow_links:
+        def deny_symlink(*args, **kwargs) -> None:
+            raise PermissionError("Symlinks unavailable")
+
+        monkeypatch.setattr("os.symlink", deny_symlink)
+
+    prepare_artifact_workspace(output, "sample", project=source, target_platform="web")
+
+    project = output / "sample" / "generated_projects" / "expo"
+    assert project.is_symlink() == allow_links
+    assert (project / "app.txt").read_text(encoding="utf-8") == "demo"
