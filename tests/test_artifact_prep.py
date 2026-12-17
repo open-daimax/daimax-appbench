@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import click
 import pytest
 
 from evalapp.commands._artifact_prep import prepare_artifact_workspace
@@ -68,3 +69,17 @@ def test_fresh_project_workspace(
     project = output / "sample" / "generated_projects" / "expo"
     assert project.is_symlink() == allow_links
     assert (project / "app.txt").read_text(encoding="utf-8") == "demo"
+
+
+@pytest.mark.parametrize("nested", [False, True])
+def test_project_source_inside_destination_is_preserved(tmp_path: Path, nested: bool) -> None:
+    destination = tmp_path / "sample" / "generated_projects" / "expo"
+    source = destination / "app" if nested else destination
+    source.mkdir(parents=True)
+    original = source / "app.txt"
+    original.write_text("original", encoding="utf-8")
+
+    with pytest.raises(click.UsageError, match="--output"):
+        prepare_artifact_workspace(tmp_path, "sample", project=source, target_platform="web")
+
+    assert original.read_text(encoding="utf-8") == "original"
