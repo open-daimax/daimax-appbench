@@ -87,17 +87,20 @@ def prepare_artifact_workspace(
     elif project:
         internal_platform = resolve_platform(target_platform)
         project_dir = _resolve_project_dir(sample_dir, internal_platform)
+        source = project.resolve()
         if project_dir.is_symlink():
-            atomic_replace_symlink(project_dir, str(project.resolve()))
+            atomic_replace_symlink(project_dir, str(source))
         else:
             if project_dir.exists():
+                if source.is_relative_to(project_dir.resolve()):
+                    raise click.UsageError("评测目标目录包含 --project 源码，请指定其他 --output 目录")
                 shutil.rmtree(project_dir)
             project_dir.parent.mkdir(parents=True, exist_ok=True)
             try:
-                os.symlink(project.resolve(), project_dir, target_is_directory=True)
+                os.symlink(source, project_dir, target_is_directory=True)
             except OSError:
                 # 跨分区或权限不足时 fallback 到 copytree
-                shutil.copytree(project, project_dir)
+                shutil.copytree(source, project_dir)
 
     else:
         raise ValueError("必须指定 --url, --apk, --app 或 --project 之一")
