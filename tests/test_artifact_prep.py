@@ -83,3 +83,19 @@ def test_project_source_inside_destination_is_preserved(tmp_path: Path, nested: 
         prepare_artifact_workspace(tmp_path, "sample", project=source, target_platform="web")
 
     assert original.read_text(encoding="utf-8") == "original"
+
+
+@pytest.mark.parametrize("use_alias", [False, True])
+def test_project_rejects_output_inside_source(tmp_path: Path, use_alias: bool) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    output = source / "results"
+    if use_alias:
+        alias = tmp_path / "alias"
+        alias.symlink_to(source, target_is_directory=True)
+        output = alias / "results"
+
+    with pytest.raises(click.UsageError, match="--output"):
+        prepare_artifact_workspace(output, "sample", project=source, target_platform="web")
+
+    assert not output.exists()

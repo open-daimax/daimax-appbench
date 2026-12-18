@@ -60,7 +60,7 @@ evalapp evaluate --workspace <path> --exec-plan <file> [OPTIONS]
 | `--url` | Deployed web application URL (artifact mode) |
 | `--apk` | Pre-built Android APK path (artifact mode) |
 | `--app` | Pre-built iOS .app path (artifact mode) |
-| `--project` | Source code project directory (artifact mode, requires `--platform`) |
+| `--project` | Source project directory. Specify `--platform` and keep the evaluation output outside the source tree. |
 | `--output` | Artifact output directory. Defaults to `<workspace_root>/evaluations` (normally `~/eval_app_factory/evaluations`). |
 | `--workspace` | Existing workspace for batch or execution plan mode. Mutually exclusive with artifact flags. |
 | `--samples-dir` | Sample dataset directory (batch mode, mutually exclusive with `--exec-plan`) |

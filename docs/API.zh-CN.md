@@ -60,7 +60,7 @@ evalapp evaluate --workspace <path> --exec-plan <file> [OPTIONS]
 | `--url` | 已部署的 Web 应用 URL（产物模式） |
 | `--apk` | 预构建 Android APK 路径（产物模式） |
 | `--app` | 预构建 iOS .app 路径（产物模式） |
-| `--project` | 源码项目目录（产物模式，需配合 `--platform`） |
+| `--project` | 源码项目目录。请指定 `--platform`，并将评测输出目录设在源码目录之外。 |
 | `--output` | 产物评测的输出目录，默认为 `<workspace_root>/evaluations`，通常是 `~/eval_app_factory/evaluations`。 |
 | `--workspace` | 批量模式和执行计划模式使用的工作区，与产物参数互斥。 |
 | `--samples-dir` | 样本集目录（批量模式必填，与 `--exec-plan` 二选一） |
