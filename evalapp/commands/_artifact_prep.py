@@ -50,6 +50,8 @@ def prepare_artifact_workspace(
         raise click.UsageError("--project 模式必须指定 --platform (web/android/ios)")
 
     sample_dir = output_dir / sample_id
+    if project and (sample_dir / "generated_projects").resolve().is_relative_to(project.resolve()):
+        raise click.UsageError("请将 --output 指定到 --project 源码目录之外，避免循环链接或递归复制")
     sample_dir.mkdir(parents=True, exist_ok=True)
 
     if url:
