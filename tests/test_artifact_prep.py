@@ -99,3 +99,17 @@ def test_project_rejects_output_inside_source(tmp_path: Path, use_alias: bool) -
         prepare_artifact_workspace(output, "sample", project=source, target_platform="web")
 
     assert not output.exists()
+
+
+@pytest.mark.parametrize("report", ["{", "null"])
+def test_url_survives_unreadable_sample_report(tmp_path: Path, report: str) -> None:
+    from evalapp.evaluation.runner.collectors import read_sample_report_data
+
+    url = "https://example.org/current"
+    platform = prepare_artifact_workspace(tmp_path, "sample", url=url)
+    (tmp_path / "sample" / "sample_report.json").write_text(report, encoding="utf-8")
+
+    data = read_sample_report_data(tmp_path, "sample", platform)
+
+    assert data["h5_url"] == url
+    assert data["duration_ms"] == 0

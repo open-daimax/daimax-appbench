@@ -339,6 +339,7 @@ def read_sample_report_data(
         }
     except Exception as exc:
         logger.debug("Failed to read sample_report.json for %s: %s", item_id, exc)
+        defaults["h5_url"] = _read_generation_h5_url(workspace_path, item_id)
         return defaults
 
 
