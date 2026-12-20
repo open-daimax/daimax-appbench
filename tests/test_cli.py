@@ -133,6 +133,24 @@ class TestCliEvaluateSamples:
         assert conflict in result.output
         assert not output.exists()
 
+    @pytest.mark.parametrize(("option", "value"), [
+        ("--sample-ids", ""),
+        ("--sample-ids", " , , "),
+        ("--sample-id", "  "),
+    ])
+    def test_quick_mode_rejects_empty_sample_filter(
+        self, cli_runner: CliRunner, tmp_path: Path, option: str, value: str,
+    ) -> None:
+        with patch("evalapp.commands.evaluate.auto_plan_from_dir", return_value=([], [])) as plan:
+            result = cli_runner.invoke(main, [
+                "evaluate", "--workspace", str(tmp_path), "--samples-dir", str(tmp_path),
+                "--platform", "web", option, value,
+            ])
+
+        plan.assert_not_called()
+        assert result.exit_code == 2
+        assert option in result.output
+
     @pytest.mark.parametrize(("extra_args", "expected_filter"), [
         ([], "first"),
         (["--sample-ids", "second,third"], "second,third"),
