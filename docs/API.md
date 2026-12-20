@@ -66,7 +66,7 @@ evalapp evaluate --workspace <path> --exec-plan <file> [OPTIONS]
 | `--samples-dir` | Sample dataset directory (batch mode, mutually exclusive with `--exec-plan`) |
 | `--exec-plan` | Execution plan YAML path (mutually exclusive with `--samples-dir`) |
 | `--platform` | Target platform: `web` / `android` / `ios` |
-| `--sample-ids` | Comma-separated sample IDs. Artifact mode requires a selection. Batch and execution plan modes default to all matching samples. |
+| `--sample-ids` | Comma-separated sample IDs. Artifact mode requires a selection. Omit the filter to evaluate all matching samples in batch or execution plan mode. Batch mode rejects an explicitly empty list. |
 | `--sample-id` | Single sample ID (deprecated, use `--sample-ids`) |
 | `--generator` | Generator name. Defaults to `external` in artifact mode and is inferred from the workspace in other modes. |
 | `--workers` | Concurrent evaluation threads (positive integer, default: 1) |

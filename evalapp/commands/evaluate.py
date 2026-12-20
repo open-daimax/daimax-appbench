@@ -288,8 +288,11 @@ def evaluate_cmd(
         internal_platform = resolve_platform(platform)
         console.print(f"  样本目录: {samples_dir}")
         console.print(f"  目标平台: {platform} → {internal_platform}\n")
+        selection = sample_ids if sample_ids is not None else sample_id
+        if selection is not None and not any(sid.strip() for sid in selection.split(",")):
+            raise click.UsageError("--sample-ids 或 --sample-id 必须包含至少一个样本 ID")
         sample_platform_tasks, samples_dirs = auto_plan_from_dir(
-            samples_dir, internal_platform, sample_ids=sample_ids or sample_id,
+            samples_dir, internal_platform, sample_ids=selection,
         )
         if not sample_platform_tasks:
             console.print("[red]未找到匹配的测试样本[/red]")

@@ -66,7 +66,7 @@ evalapp evaluate --workspace <path> --exec-plan <file> [OPTIONS]
 | `--samples-dir` | 样本集目录（批量模式必填，与 `--exec-plan` 二选一） |
 | `--exec-plan` | 执行计划 YAML 路径（与 `--samples-dir` 二选一） |
 | `--platform` | 目标平台：`web` / `android` / `ios` |
-| `--sample-ids` | 样本 ID 列表，逗号分隔。产物模式必须指定样本，批量模式和执行计划模式默认评测全部匹配的样本。 |
+| `--sample-ids` | 样本 ID 列表，逗号分隔。产物模式必须指定样本，批量模式和执行计划模式省略筛选参数时评测全部匹配的样本。批量模式下显式传入空列表会报错。 |
 | `--sample-id` | 单个样本 ID（已弃用，请使用 `--sample-ids`） |
 | `--generator` | 生成器名称。产物模式默认为 `external`，其他模式从工作区推断。 |
 | `--workers` | 并发评测线程数（正整数，默认 1） |
