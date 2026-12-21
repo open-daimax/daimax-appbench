@@ -21,7 +21,7 @@ The primary command for running evaluations. Supports three modes:
 
 #### Artifact Mode (Recommended)
 
-Choose one artifact and specify at least one sample ID. Use `--output` to choose where to save the evaluation.
+Choose one artifact and specify at least one sample ID. The CLI schedules each distinct ID once, in order of first appearance. Use `--output` to choose where to save the evaluation.
 
 ```bash
 # Web application (URL)

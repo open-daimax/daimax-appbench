@@ -104,6 +104,22 @@ class TestCliEvaluateSamples:
         assert "--sample-ids" in result.output
         assert not output.exists()
 
+    def test_artifact_prepares_each_sample_once_in_input_order(
+        self, cli_runner: CliRunner, tmp_path: Path,
+    ) -> None:
+        with (
+            patch("evalapp.commands._artifact_prep.prepare_artifact_workspace", return_value="expo_web") as prepare,
+            patch("evalapp.commands._artifact_prep.discover_and_build_tasks", return_value=([], [])) as discover,
+        ):
+            result = cli_runner.invoke(main, [
+                "evaluate", "--url", "https://example.org", "--output", str(tmp_path),
+                "--sample-ids", "second, first, second , ,first",
+            ])
+
+        assert result.exit_code == 0, result.output
+        assert [call.args[1] for call in prepare.call_args_list] == ["second", "first"]
+        discover.assert_called_once_with(["second", "first"], "expo_web")
+
     def test_project_requires_platform_before_creating_output(
         self, cli_runner: CliRunner, tmp_path: Path,
     ) -> None:
