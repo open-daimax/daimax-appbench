@@ -201,7 +201,8 @@ def evaluate_cmd(
             raise click.UsageError("--url/--apk/--app/--project 只能选择一个评测产物")
         if workspace:
             raise click.UsageError("--url/--apk/--app/--project 与 --workspace 互斥，请选择一种模式")
-        target_ids = [s.strip() for s in (sample_ids or sample_id or "").split(",") if s.strip()]
+        requested_ids = (sample_ids or sample_id or "").split(",")
+        target_ids = list(dict.fromkeys(sid.strip() for sid in requested_ids if sid.strip()))
         if not target_ids:
             raise click.UsageError("artifact 模式必须指定 --sample-id 或 --sample-ids")
 
