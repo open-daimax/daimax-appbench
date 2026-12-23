@@ -111,7 +111,7 @@ def _print_run_summary(run) -> None:
     "exec_plan_file",
     required=False,
     default=None,
-    type=click.Path(exists=True, path_type=Path),
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
     help="执行计划 YAML 文件路径（高级用法，与 --samples-dir 二选一）",
 )
 @click.option(
@@ -340,7 +340,7 @@ def evaluate_cmd(
     "--exec-plan",
     "exec_plan_file",
     default=None,
-    type=click.Path(exists=True, path_type=Path),
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
     help="执行计划 YAML 文件路径（多样本模式推荐，用于推断样本集和平台）",
 )
 @click.option(

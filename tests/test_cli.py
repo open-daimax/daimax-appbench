@@ -70,6 +70,21 @@ class TestCliEvaluateSamples:
     """测试 CLI evaluate 子命令。"""
 
     @pytest.mark.parametrize("command", ["evaluate", "retest"])
+    def test_exec_plan_rejects_directory(
+        self, cli_runner: CliRunner, tmp_path: Path, command: str,
+    ) -> None:
+        plan = tmp_path / "plan.yaml"
+        plan.mkdir()
+        result = cli_runner.invoke(main, [
+            command, "--workspace", str(tmp_path), "--platform", "web",
+            "--sample-id", "sample", "--exec-plan", str(plan),
+        ])
+
+        assert result.exit_code == 2
+        assert "--exec-plan" in result.output
+        assert plan.name in result.output
+
+    @pytest.mark.parametrize("command", ["evaluate", "retest"])
     def test_missing_samples_dir_is_a_usage_error(
         self, cli_runner: CliRunner, tmp_path: Path, command: str,
     ) -> None:
