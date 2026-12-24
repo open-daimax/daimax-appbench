@@ -119,6 +119,26 @@ class TestCliEvaluateSamples:
         assert "--sample-ids" in result.output
         assert not output.exists()
 
+    def test_unknown_sample_leaves_artifact_workspace_untouched(
+        self, cli_runner: CliRunner, tmp_path: Path,
+    ) -> None:
+        existing = tmp_path / "first" / "generation.json"
+        existing.parent.mkdir()
+        existing.write_text("{}", encoding="utf-8")
+        with patch("evalapp.commands._artifact_prep.discover_sample", side_effect=[
+            ([tmp_path], MagicMock()), FileNotFoundError("unknown sample: missing"),
+        ]):
+            result = cli_runner.invoke(main, [
+                "evaluate", "--url", "https://example.org", "--output", str(tmp_path),
+                "--sample-ids", "first,missing",
+            ])
+
+        assert existing.read_text(encoding="utf-8") == "{}"
+        assert not (tmp_path / "missing").exists()
+        assert not (tmp_path / "meta.json").exists()
+        assert result.exit_code == 2
+        assert "missing" in result.output
+
     def test_artifact_prepares_each_sample_once_in_input_order(
         self, cli_runner: CliRunner, tmp_path: Path,
     ) -> None:
