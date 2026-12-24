@@ -23,6 +23,19 @@ from ..workspace.paths import EXPO_SHARED_DIR, is_expo_platform
 logger = get_logger(__name__)
 
 
+def resolve_artifact_platform(
+    *, apk: Path | None, app: Path | None, project: Path | None, target_platform: str | None,
+) -> str:
+    """在写入工作区之前确定样本任务的平台。"""
+    if project and not target_platform:
+        raise click.UsageError("--project 模式必须指定 --platform (web/android/ios)")
+    if apk:
+        return "expo_android"
+    if app:
+        return "expo_ios"
+    return resolve_platform(target_platform) if target_platform else "expo_web"
+
+
 def prepare_artifact_workspace(
     output_dir: Path,
     sample_id: str,
@@ -46,8 +59,9 @@ def prepare_artifact_workspace(
     - project + target_platform → 必须提供，用于确定目标平台与目录结构
     - apk / app 模式隐式确定平台，忽略 target_platform
     """
-    if project and not target_platform:
-        raise click.UsageError("--project 模式必须指定 --platform (web/android/ios)")
+    internal_platform = resolve_artifact_platform(
+        apk=apk, app=app, project=project, target_platform=target_platform,
+    )
 
     sample_dir = output_dir / sample_id
     if project and (sample_dir / "generated_projects").resolve().is_relative_to(project.resolve()):
@@ -55,7 +69,6 @@ def prepare_artifact_workspace(
     sample_dir.mkdir(parents=True, exist_ok=True)
 
     if url:
-        internal_platform = resolve_platform(target_platform) if target_platform else "expo_web"
         project_dir = _prepare_marker_dir(sample_dir, internal_platform)
         # 写 generation.json with h5_url（executor 读取此字段命中 h5_url 分支）
         gen_json = sample_dir / "generation.json"
@@ -67,7 +80,6 @@ def prepare_artifact_workspace(
         (project_dir / ".h5_url").write_text(url, encoding="utf-8")
 
     elif apk:
-        internal_platform = "expo_android"
         project_dir = _prepare_marker_dir(sample_dir, internal_platform)
         # 写 .package_installed marker
         marker = project_dir / ".package_installed"
@@ -77,7 +89,6 @@ def prepare_artifact_workspace(
         }, ensure_ascii=False, indent=2), encoding="utf-8")
 
     elif app:
-        internal_platform = "expo_ios"
         project_dir = _prepare_marker_dir(sample_dir, internal_platform)
         # 写 .package_installed marker（executor 对 iOS 同样使用 apk_path 字段）
         marker = project_dir / ".package_installed"
@@ -87,7 +98,6 @@ def prepare_artifact_workspace(
         }, ensure_ascii=False, indent=2), encoding="utf-8")
 
     elif project:
-        internal_platform = resolve_platform(target_platform)
         project_dir = _resolve_project_dir(sample_dir, internal_platform)
         source = project.resolve()
         if project_dir.is_symlink():
@@ -163,7 +173,7 @@ def discover_sample(sample_id: str) -> tuple[list[Path], Any]:
                 continue
 
     raise FileNotFoundError(
-        f"未找到样本 '{sample_id}'，请检查 --sample-id 或使用 --samples-dir 手动指定"
+        f"未找到样本 '{sample_id}'，请检查 --sample-id 或 --sample-ids"
     )
 
 

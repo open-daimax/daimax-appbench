@@ -189,7 +189,9 @@ def evaluate_cmd(
       2. 高级模式：--workspace + --exec-plan
       3. 快捷模式：--workspace + --samples-dir + --platform
     """
-    from ._artifact_prep import prepare_artifact_workspace, discover_and_build_tasks
+    from ._artifact_prep import (
+        discover_and_build_tasks, prepare_artifact_workspace, resolve_artifact_platform,
+    )
 
     config: Config = ctx.obj["config"]
 
@@ -221,17 +223,22 @@ def evaluate_cmd(
         console.print(f"  样本: {', '.join(target_ids)}")
         console.print(f"  输出: {output}\n")
 
-        internal_platform = None
+        internal_platform = resolve_artifact_platform(
+            apk=apk, app=app_path, project=project_path, target_platform=platform,
+        )
+        try:
+            samples_dirs, sample_platform_tasks = discover_and_build_tasks(
+                target_ids, internal_platform
+            )
+        except FileNotFoundError as exc:
+            raise click.UsageError(str(exc)) from exc
+
         for sid in target_ids:
-            internal_platform = prepare_artifact_workspace(
+            prepare_artifact_workspace(
                 output, sid,
                 url=url, apk=apk, app=app_path, project=project_path,
                 target_platform=platform,
             )
-
-        samples_dirs, sample_platform_tasks = discover_and_build_tasks(
-            target_ids, internal_platform
-        )
 
         if not sample_platform_tasks:
             console.print("[red]未找到匹配的测试样本[/red]")
