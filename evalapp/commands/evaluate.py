@@ -197,13 +197,17 @@ def evaluate_cmd(
 
     artifact_count = sum(bool(target) for target in (url, apk, app_path, project_path))
 
+    selection = sample_ids if sample_ids is not None else sample_id
+    if selection is not None and not any(sid.strip() for sid in selection.split(",")):
+        raise click.UsageError("--sample-ids 或 --sample-id 必须包含至少一个样本 ID")
+
     if artifact_count:
         # ===== Artifact-Direct 模式 =====
         if artifact_count > 1:
             raise click.UsageError("--url/--apk/--app/--project 只能选择一个评测产物")
         if workspace:
             raise click.UsageError("--url/--apk/--app/--project 与 --workspace 互斥，请选择一种模式")
-        requested_ids = (sample_ids or sample_id or "").split(",")
+        requested_ids = (selection or "").split(",")
         target_ids = list(dict.fromkeys(sid.strip() for sid in requested_ids if sid.strip()))
         if not target_ids:
             raise click.UsageError("artifact 模式必须指定 --sample-id 或 --sample-ids")
@@ -296,9 +300,6 @@ def evaluate_cmd(
         internal_platform = resolve_platform(platform)
         console.print(f"  样本目录: {samples_dir}")
         console.print(f"  目标平台: {platform} → {internal_platform}\n")
-        selection = sample_ids if sample_ids is not None else sample_id
-        if selection is not None and not any(sid.strip() for sid in selection.split(",")):
-            raise click.UsageError("--sample-ids 或 --sample-id 必须包含至少一个样本 ID")
         sample_platform_tasks, samples_dirs = auto_plan_from_dir(
             samples_dir, internal_platform, sample_ids=selection,
         )
