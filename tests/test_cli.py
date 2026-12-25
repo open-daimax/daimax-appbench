@@ -202,6 +202,26 @@ class TestCliEvaluateSamples:
         assert result.exit_code == 2
         assert option in result.output
 
+    @pytest.mark.parametrize(("option", "value"), [
+        ("--sample-ids", ""),
+        ("--sample-ids", " , "),
+        ("--sample-id", ""),
+    ])
+    def test_exec_plan_rejects_empty_sample_filter(
+        self, cli_runner: CliRunner, tmp_path: Path, option: str, value: str,
+    ) -> None:
+        plan = tmp_path / "plan.yaml"
+        plan.write_text("name: demo\n", encoding="utf-8")
+        with patch("evalapp.commands.evaluate.ExecPlanStore") as store:
+            result = cli_runner.invoke(main, [
+                "evaluate", "--workspace", str(tmp_path), "--exec-plan", str(plan),
+                option, value,
+            ])
+
+        store.assert_not_called()
+        assert result.exit_code == 2
+        assert option in result.output
+
     @pytest.mark.parametrize(("extra_args", "expected_filter"), [
         ([], "first"),
         (["--sample-ids", "second,third"], "second,third"),
