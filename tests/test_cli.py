@@ -69,6 +69,23 @@ def test_retest_rejects_empty_case_selection(
 class TestCliEvaluateSamples:
     """测试 CLI evaluate 子命令。"""
 
+    @pytest.mark.parametrize(("args", "expected_option"), [
+        ([], "--url"),
+        (["--exec-plan", "plan.yaml"], "--workspace"),
+        (["--samples-dir", ".", "--platform", "web"], "--workspace"),
+        (["--workspace", ".", "--samples-dir", "."], "--platform"),
+    ])
+    def test_incomplete_evaluation_is_a_usage_error(
+        self, cli_runner: CliRunner, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        args: list[str], expected_option: str,
+    ) -> None:
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "plan.yaml").write_text("name: demo\n", encoding="utf-8")
+        result = cli_runner.invoke(main, ["evaluate", *args])
+
+        assert result.exit_code == 2
+        assert expected_option in result.output
+
     @pytest.mark.parametrize("command", ["evaluate", "retest"])
     def test_exec_plan_rejects_directory(
         self, cli_runner: CliRunner, tmp_path: Path, command: str,

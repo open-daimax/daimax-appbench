@@ -253,8 +253,7 @@ def evaluate_cmd(
     elif exec_plan_file is not None:
         # ===== 高级模式（Studio/内部）=====
         if not workspace:
-            console.print("[red]exec-plan 模式需要 --workspace[/red]")
-            return
+            raise click.UsageError("exec-plan 模式需要 --workspace")
         generator_name = generator_name or EvaluationService.infer_generator_name(workspace)
 
         console.print("[bold blue]评测已有代码[/bold blue]")
@@ -281,8 +280,7 @@ def evaluate_cmd(
     elif samples_dir is not None:
         # ===== 快捷模式 =====
         if not workspace:
-            console.print("[red]快捷模式需要 --workspace[/red]")
-            return
+            raise click.UsageError("快捷模式需要 --workspace")
         generator_name = generator_name or EvaluationService.infer_generator_name(workspace)
 
         console.print("[bold blue]评测已有代码[/bold blue]")
@@ -295,8 +293,7 @@ def evaluate_cmd(
             console.print("[yellow]警告: 同时指定了 --sample-id 和 --sample-ids，使用 --sample-ids[/yellow]")
 
         if platform is None:
-            console.print("[red]快捷模式下必须指定 --platform (web/android/ios)[/red]")
-            return
+            raise click.UsageError("快捷模式下必须指定 --platform (web/android/ios)")
         internal_platform = resolve_platform(platform)
         console.print(f"  样本目录: {samples_dir}")
         console.print(f"  目标平台: {platform} → {internal_platform}\n")
@@ -308,8 +305,10 @@ def evaluate_cmd(
             return
 
     else:
-        console.print("[red]请指定评测目标：--url/--apk/--app/--project 或 --workspace + --exec-plan 或 --samples-dir + --platform[/red]")
-        return
+        raise click.UsageError(
+            "请指定评测目标：--url/--apk/--app/--project 或 --workspace + --exec-plan "
+            "或 --workspace + --samples-dir + --platform"
+        )
 
     if not samples_dirs or not any(d.exists() for d in samples_dirs):
         console.print("[red]无法确定样本集目录，请使用 --samples-dir 指定[/red]")
