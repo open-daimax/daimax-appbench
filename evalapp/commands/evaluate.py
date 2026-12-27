@@ -378,6 +378,14 @@ def retest_cmd(
     """
     config: Config = ctx.obj["config"]
 
+    target_ids = [sid.strip() for sid in (sample_ids or "").split(",") if sid.strip()]
+    if sample_ids is not None and not target_ids:
+        raise click.UsageError("--sample-ids 必须包含至少一个样本 ID")
+    if not target_ids and not (sample_id or "").strip():
+        raise click.UsageError("请指定 --sample-id 或 --sample-ids")
+    if not target_ids and not platform:
+        raise click.UsageError("单样本模式需要同时指定 --platform")
+
     # 解析 test_case_ids
     parsed_test_case_ids: list[str] | None = None
     if test_case_ids is not None:
@@ -388,12 +396,6 @@ def retest_cmd(
             if not parsed_test_case_ids:
                 raise click.UsageError("--test-case-ids 必须包含至少一个用例 ID")
 
-    if not sample_id and not sample_ids:
-        console.print("[red]请指定 --sample-id 或 --sample-ids[/red]")
-        return
-    if sample_id and not sample_ids and not platform:
-        console.print("[red]单样本模式需要同时指定 --platform[/red]")
-        return
     if sample_ids and sample_id:
         console.print("[yellow]警告: 同时指定了 --sample-id 和 --sample-ids，使用 --sample-ids[/yellow]")
 
@@ -402,19 +404,16 @@ def retest_cmd(
     plan_store = ExecPlanStore(exec_plan_file, get_project_root()) if exec_plan_file else None
     samples_dirs = EvaluationService.resolve_samples_dirs(plan_store, samples_dir=samples_dir)
     if not samples_dirs or not any(d.exists() for d in samples_dirs):
-        console.print("[red]无法确定样本集目录，请使用 --samples-dir 或 --exec-plan 指定[/red]")
-        return
+        raise click.UsageError("无法确定样本集目录，请使用 --samples-dir 或 --exec-plan 指定")
 
     generator_name = EvaluationService.infer_generator_name(workspace, default="unknown")
 
-    if sample_ids:
-        target_ids = [s.strip() for s in sample_ids.split(",")]
+    if target_ids:
         retest_pairs = EvaluationService.build_retest_pairs(
             workspace, target_ids, plan_store=plan_store,
         )
         if not retest_pairs:
-            console.print("[red]未找到匹配的样本-平台组合[/red]")
-            return
+            raise click.ClickException("未找到匹配的样本-平台组合")
         console.print("[bold blue]批量重跑E2E测试[/bold blue]")
         console.print(f"  工作区: {workspace}")
         console.print(f"  样本数: {len(target_ids)}")
@@ -433,8 +432,7 @@ def retest_cmd(
         console=console, test_case_ids=parsed_test_case_ids,
     )
     if not all_results:
-        console.print("[red]没有成功执行的 retest 任务[/red]")
-        return
+        raise click.ClickException("没有成功执行的 retest 任务")
 
     eval_service.regenerate_retest_report(
         all_results, samples_dirs, generator_name, config,
