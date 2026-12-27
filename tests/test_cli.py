@@ -66,6 +66,38 @@ def test_retest_rejects_empty_case_selection(
     assert "--test-case-ids" in result.output
 
 
+@pytest.mark.parametrize(("args", "option"), [
+    ([], "--sample-id"),
+    (["--sample-id", "sample"], "--platform"),
+    (["--sample-ids", " , "], "--sample-ids"),
+])
+def test_incomplete_retest_is_a_usage_error(
+    cli_runner: CliRunner, tmp_path: Path, args: list[str], option: str,
+) -> None:
+    result = cli_runner.invoke(main, ["retest", "--workspace", str(tmp_path), *args])
+    assert result.exit_code == 2
+    assert option in result.output
+
+
+@pytest.mark.parametrize("batch", [False, True])
+def test_retest_without_results_fails_without_regenerating_report(
+    cli_runner: CliRunner, tmp_path: Path, batch: bool,
+) -> None:
+    args = ["--sample-ids", "missing"] if batch else ["--sample-id", "sample", "--platform", "web"]
+    with (
+        patch("evalapp.commands.evaluate.EvaluationService.retest_samples", return_value=[]) as run,
+        patch("evalapp.commands.evaluate.EvaluationService.regenerate_retest_report") as report,
+    ):
+        result = cli_runner.invoke(main, [
+            "retest", "--workspace", str(tmp_path), "--samples-dir", str(tmp_path), *args,
+        ])
+
+    assert run.call_count == (0 if batch else 1)
+    report.assert_not_called()
+    assert result.exit_code == 1
+    assert "Error:" in result.output
+
+
 class TestCliEvaluateSamples:
     """测试 CLI evaluate 子命令。"""
 
