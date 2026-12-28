@@ -764,7 +764,7 @@ class EvaluationService:
         优先用 plan_store 调度设置，否则从 workspace 目录结构推断。
         已对结果去重。
         """
-        from ..workspace.paths import is_expo_platform, is_multi_expo_workspace
+        from ..workspace.paths import EXPO_SHARED_DIR, is_expo_platform, load_workspace_platforms
 
         retest_pairs: list[tuple[str, str]] = []
         if plan_store is not None:
@@ -773,29 +773,19 @@ class EvaluationService:
                 if t.get("sample_id") in target_ids:
                     retest_pairs.append((t["sample_id"], t["platform"]))
         else:
-            multi_expo = is_multi_expo_workspace(workspace)
+            expo_platforms = [p for p in load_workspace_platforms(workspace) if is_expo_platform(p)]
             for sid in target_ids:
                 gen_dir = workspace / sid / "generated_projects"
                 if gen_dir.exists() and gen_dir.is_dir():
                     for plat_dir in gen_dir.iterdir():
                         if not plat_dir.is_dir():
                             continue
-                        # 多 Expo 模式下，expo/ 目录需要展开为 expo_ios + expo_android
-                        if multi_expo and plat_dir.name == "expo":
-                            # 从 meta.json 读取 expo 平台列表
-                            from ..workspace.paths import load_workspace_platforms
-                            for p in load_workspace_platforms(workspace):
-                                if is_expo_platform(p):
-                                    file_count = sum(
-                                        1 for _ in plat_dir.rglob("*") if _.is_file()
-                                    )
-                                    if file_count > 0:
-                                        retest_pairs.append((sid, p))
+                        if not any(path.is_file() for path in plat_dir.rglob("*")):
                             continue
-                        file_count = sum(
-                            1 for _ in plat_dir.rglob("*") if _.is_file()
-                        )
-                        if file_count > 0:
+                        # 单平台和多平台项目都使用共享的 expo/ 目录。
+                        if plat_dir.name == EXPO_SHARED_DIR and expo_platforms:
+                            retest_pairs.extend((sid, platform) for platform in expo_platforms)
+                        else:
                             retest_pairs.append((sid, plat_dir.name))
         return list(dict.fromkeys(retest_pairs))
 
