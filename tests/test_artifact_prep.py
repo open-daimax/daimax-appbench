@@ -6,6 +6,7 @@ import click
 import pytest
 
 from evalapp.commands._artifact_prep import prepare_artifact_workspace
+from evalapp.services.evaluation import EvaluationService
 
 
 @pytest.mark.parametrize("kind", ["url", "apk", "app"])
@@ -113,3 +114,26 @@ def test_url_survives_unreadable_sample_report(tmp_path: Path, report: str) -> N
 
     assert data["h5_url"] == url
     assert data["duration_ms"] == 0
+
+
+@pytest.mark.parametrize("kind, platform", [
+    ("url", "expo_web"),
+    ("apk", "expo_android"),
+    ("app", "expo_ios"),
+])
+def test_batch_retest_preserves_single_artifact_platform(
+    tmp_path: Path, kind: str, platform: str,
+) -> None:
+    artifact = "https://example.org" if kind == "url" else tmp_path / f"demo.{kind}"
+    prepare_artifact_workspace(tmp_path, "sample", **{kind: artifact})
+
+    assert EvaluationService.build_retest_pairs(tmp_path, ["sample"]) == [("sample", platform)]
+
+
+def test_batch_retest_expands_shared_project_once_per_expo_platform(tmp_path: Path) -> None:
+    prepare_artifact_workspace(tmp_path, "sample", url="https://example.org")
+    prepare_artifact_workspace(tmp_path, "sample", apk=tmp_path / "demo.apk")
+
+    assert EvaluationService.build_retest_pairs(tmp_path, ["sample", "sample"]) == [
+        ("sample", "expo_android"), ("sample", "expo_web"),
+    ]
