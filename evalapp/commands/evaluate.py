@@ -374,7 +374,7 @@ def retest_cmd(
 
     支持两种模式：
       1. 单样本模式：--sample-id + --platform
-      2. 多样本批量模式：--sample-ids（自动推断平台）
+      2. 多样本批量模式：--sample-ids（自动推断平台，可用 --platform 筛选）
     """
     config: Config = ctx.obj["config"]
 
@@ -412,6 +412,10 @@ def retest_cmd(
         retest_pairs = EvaluationService.build_retest_pairs(
             workspace, target_ids, plan_store=plan_store,
         )
+        if internal_platform:
+            retest_pairs = [
+                pair for pair in retest_pairs if resolve_platform(pair[1]) == internal_platform
+            ]
         if not retest_pairs:
             raise click.ClickException("未找到匹配的样本-平台组合")
         console.print("[bold blue]批量重跑E2E测试[/bold blue]")

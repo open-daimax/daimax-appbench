@@ -107,7 +107,7 @@ evalapp retest --workspace <path> --sample-ids <id1>,<id2> --exec-plan <file> [O
 | `--workspace` | Workspace path (required) |
 | `--sample-id` | Single sample ID (single-sample mode) |
 | `--sample-ids` | Comma-separated sample IDs (multi-sample mode) |
-| `--platform` | Target platform (required in single-sample mode) |
+| `--platform` | Required for a single sample. In batch mode, restrict retests to this platform or omit to run all detected platforms. |
 | `--exec-plan` | Execution plan YAML (recommended for multi-sample mode) |
 | `--test-case-ids` | In single-sample mode, supply at least one test case ID, comma-separated. Omit to re-run all cases. |
 

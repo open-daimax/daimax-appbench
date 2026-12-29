@@ -98,6 +98,33 @@ def test_retest_without_results_fails_without_regenerating_report(
     assert "Error:" in result.output
 
 
+@pytest.mark.parametrize(("options", "expected"), [
+    ([], [("first", "expo_web"), ("first", "expo_ios"), ("second", "web")]),
+    (["--platform", "web"], [("first", "expo_web"), ("second", "web")]),
+    (["--platform", "android"], []),
+])
+def test_batch_retest_platform_filter(
+    cli_runner: CliRunner, tmp_path: Path, options: list[str], expected: list[tuple[str, str]],
+) -> None:
+    pairs = [("first", "expo_web"), ("first", "expo_ios"), ("second", "web")]
+    with (
+        patch("evalapp.commands.evaluate.EvaluationService.build_retest_pairs", return_value=pairs),
+        patch("evalapp.commands.evaluate.EvaluationService.retest_samples", return_value=[object()]) as run,
+        patch("evalapp.commands.evaluate.EvaluationService.regenerate_retest_report"),
+    ):
+        result = cli_runner.invoke(main, [
+            "retest", "--workspace", str(tmp_path), "--samples-dir", str(tmp_path),
+            "--sample-ids", "first,second", *options,
+        ])
+
+    if expected:
+        assert result.exit_code == 0, result.output
+        assert run.call_args.args[0] == expected
+    else:
+        run.assert_not_called()
+        assert result.exit_code == 1
+
+
 class TestCliEvaluateSamples:
     """测试 CLI evaluate 子命令。"""
 
