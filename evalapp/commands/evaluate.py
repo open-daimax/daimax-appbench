@@ -361,7 +361,7 @@ def evaluate_cmd(
 @click.option("--show-browser", is_flag=True,
               help="显示浏览器界面（有头模式），默认无头模式")
 @click.option("--test-case-ids", default=None,
-              help="指定重跑的用例ID列表(逗号分隔), 如 TC002 或 TC001,TC003")
+              help="仅限 --sample-id 单样本模式，多个用例 ID 用逗号分隔，如 TC001,TC003")
 @click.pass_context
 def retest_cmd(
     ctx: click.Context,
@@ -389,12 +389,11 @@ def retest_cmd(
     # 解析 test_case_ids
     parsed_test_case_ids: list[str] | None = None
     if test_case_ids is not None:
-        if not sample_id or sample_ids:
-            console.print("[yellow]警告: --test-case-ids 仅在单样本模式(--sample-id)下生效，已忽略[/yellow]")
-        else:
-            parsed_test_case_ids = [tc.strip() for tc in test_case_ids.split(",") if tc.strip()]
-            if not parsed_test_case_ids:
-                raise click.UsageError("--test-case-ids 必须包含至少一个用例 ID")
+        if target_ids:
+            raise click.UsageError("--test-case-ids 不能与 --sample-ids 同用，请用 --sample-id 和 --platform 重跑指定用例")
+        parsed_test_case_ids = [tc.strip() for tc in test_case_ids.split(",") if tc.strip()]
+        if not parsed_test_case_ids:
+            raise click.UsageError("--test-case-ids 必须包含至少一个用例 ID")
 
     if sample_ids and sample_id:
         console.print("[yellow]警告: 同时指定了 --sample-id 和 --sample-ids，使用 --sample-ids[/yellow]")

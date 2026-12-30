@@ -51,6 +51,36 @@ def _make_eval_run():
     return run
 
 
+@pytest.mark.parametrize("extra_args", [[], ["--sample-id", "first", "--platform", "web"]])
+def test_batch_retest_rejects_case_filter_before_scheduling(
+    cli_runner: CliRunner, tmp_path: Path, extra_args: list[str],
+) -> None:
+    with patch("evalapp.commands.evaluate.EvaluationService.build_retest_pairs", return_value=[]) as build:
+        result = cli_runner.invoke(main, [
+            "retest", "--workspace", str(tmp_path), "--samples-dir", str(tmp_path),
+            "--sample-ids", "first,second", "--test-case-ids", "TC002", *extra_args,
+        ])
+
+    build.assert_not_called()
+    assert result.exit_code == 2
+    assert "--test-case-ids" in result.output
+    assert "--sample-ids" in result.output
+
+
+def test_single_retest_forwards_selected_cases(cli_runner: CliRunner, tmp_path: Path) -> None:
+    with (
+        patch("evalapp.commands.evaluate.EvaluationService.retest_samples", return_value=[object()]) as run,
+        patch("evalapp.commands.evaluate.EvaluationService.regenerate_retest_report"),
+    ):
+        result = cli_runner.invoke(main, [
+            "retest", "--workspace", str(tmp_path), "--samples-dir", str(tmp_path),
+            "--sample-id", "first", "--platform", "web", "--test-case-ids", "TC002, TC004",
+        ])
+
+    assert result.exit_code == 0, result.output
+    assert run.call_args.kwargs["test_case_ids"] == ["TC002", "TC004"]
+
+
 @pytest.mark.parametrize("case_ids", ["", " , , "])
 def test_retest_rejects_empty_case_selection(
     cli_runner: CliRunner, tmp_path: Path, case_ids: str,
