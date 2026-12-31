@@ -17,7 +17,7 @@ import click
 from ..platforms import resolve_platform
 from ..utils.logging import get_logger
 from ..utils.paths import get_project_root
-from ..workspace._safe_io import atomic_replace_symlink
+from ..workspace._safe_io import atomic_replace_symlink, atomic_write_json
 from ..workspace.paths import EXPO_SHARED_DIR, is_expo_platform
 
 logger = get_logger(__name__)
@@ -34,6 +34,23 @@ def resolve_artifact_platform(
     if app:
         return "expo_ios"
     return resolve_platform(target_platform) if target_platform else "expo_web"
+
+
+def _load_artifact_metadata(path: Path) -> dict[str, Any]:
+    """写入产物前检查已有元数据，避免覆盖无法读取的工作区信息。"""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise click.ClickException(f"无法读取 {path}，请检查文件或指定其他 --output 目录：{exc}") from exc
+
+    if not isinstance(data, dict):
+        raise click.ClickException(f"{path} 必须是 JSON 对象")
+    platforms = data.get("platforms", [])
+    if not isinstance(platforms, list) or not all(isinstance(p, str) for p in platforms):
+        raise click.ClickException(f"{path} 中的 platforms 必须是字符串数组")
+    return data
 
 
 def prepare_artifact_workspace(
@@ -66,6 +83,8 @@ def prepare_artifact_workspace(
     sample_dir = output_dir / sample_id
     if project and (sample_dir / "generated_projects").resolve().is_relative_to(project.resolve()):
         raise click.UsageError("请将 --output 指定到 --project 源码目录之外，避免循环链接或递归复制")
+    meta_json = output_dir / "meta.json"
+    meta_data = _load_artifact_metadata(meta_json)
     sample_dir.mkdir(parents=True, exist_ok=True)
 
     if url:
@@ -117,18 +136,10 @@ def prepare_artifact_workspace(
     else:
         raise ValueError("必须指定 --url, --apk, --app 或 --project 之一")
 
-    # 写 meta.json
-    meta_json = output_dir / "meta.json"
-    meta_data: dict[str, Any] = {}
-    if meta_json.exists():
-        try:
-            meta_data = json.loads(meta_json.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            pass
     platforms = set(meta_data.get("platforms", []))
     platforms.add(internal_platform)
     meta_data["platforms"] = sorted(platforms)
-    meta_json.write_text(json.dumps(meta_data, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_json(meta_json, meta_data)
 
     return internal_platform
 
