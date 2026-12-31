@@ -1,5 +1,6 @@
 """Regression tests for reusing artifact workspaces."""
 
+import json
 from pathlib import Path
 
 import click
@@ -137,3 +138,26 @@ def test_batch_retest_expands_shared_project_once_per_expo_platform(tmp_path: Pa
     assert EvaluationService.build_retest_pairs(tmp_path, ["sample", "sample"]) == [
         ("sample", "expo_android"), ("sample", "expo_web"),
     ]
+
+
+@pytest.mark.parametrize("original", [
+    b'{"platforms":', b'\xff', b'[]', b'{"platforms":"expo_web"}', b'{"platforms":[null]}',
+])
+def test_invalid_metadata_stops_artifact_writes(tmp_path: Path, original: bytes) -> None:
+    meta = tmp_path / "meta.json"
+    meta.write_bytes(original)
+    with pytest.raises(click.ClickException, match="meta.json"):
+        prepare_artifact_workspace(tmp_path, "sample", url="https://example.org")
+
+    assert meta.read_bytes() == original
+    assert not (tmp_path / "sample").exists()
+
+
+def test_artifact_update_keeps_existing_workspace_metadata(tmp_path: Path) -> None:
+    meta = tmp_path / "meta.json"
+    meta.write_text('{"name":"demo","platforms":["expo_ios"]}', encoding="utf-8")
+    prepare_artifact_workspace(tmp_path, "sample", url="https://example.org")
+
+    assert json.loads(meta.read_text(encoding="utf-8")) == {
+        "name": "demo", "platforms": ["expo_ios", "expo_web"],
+    }
