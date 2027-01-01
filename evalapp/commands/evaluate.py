@@ -36,7 +36,7 @@ def do_evaluate(
         wait_generate: 流水线模式，与 generate 进程并行时按样本等待生成完成。
 
     Returns:
-        (run, dataset_version) 元组；无可评测样本时返回 (None, None)。
+        (run, dataset_version) 元组；无可评测样本时抛出 click.ClickException。
     """
     from ..utils.env import EVALAPP_TASK_RUNNER, get_env_flag
     from ..workspace.command_history import track_command
@@ -67,12 +67,16 @@ def do_evaluate(
             console.print(f"[yellow]⚠ 从上次中断恢复: {recovered_count} 个任务标记为失败，将重新执行[/yellow]")
 
     def _run():
-        return EvaluationService(workspace).run_evaluation(
+        run, dataset_version = EvaluationService(workspace).run_evaluation(
             samples_dirs=samples_dirs, sample_platform_tasks=sample_platform_tasks,
             generator_name=generator_name, workers=workers, config=config,
             auto_uninstall=auto_uninstall, show_browser=show_browser,
             manifest=manifest, console=console, wait_generate=wait_generate,
         )
+
+        if run is None:
+            raise click.ClickException("没有可评测的样本代码，请检查工作区中的生成项目")
+        return run, dataset_version
 
     if get_env_flag(EVALAPP_TASK_RUNNER):
         return _run()
@@ -320,8 +324,6 @@ def evaluate_cmd(
         auto_uninstall=not no_uninstall, show_browser=show_browser,
         wait_generate=wait_generate,
     )
-    if run is None:
-        return
 
     from .reporting import do_report
     report_dir = do_report(run, workspace, dataset_version, config, no_open_report=no_open_report)

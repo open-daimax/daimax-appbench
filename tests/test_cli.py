@@ -344,6 +344,35 @@ class TestCliEvaluateSamples:
         assert result.exit_code == 0, result.output
         assert plan.call_args.kwargs["sample_ids"] == expected_filter
 
+    @pytest.mark.parametrize("task_runner", [None, "1"])
+    def test_missing_sample_code_fails_without_report(
+        self, cli_runner: CliRunner, tmp_path: Path, task_runner: str | None,
+    ) -> None:
+        from evalapp.workspace.command_history import list_commands
+
+        tasks = [{"sample": MagicMock(sample_id="missing"), "platform": "expo_web"}]
+        with (
+            patch("evalapp.commands.evaluate.auto_plan_from_dir", return_value=(tasks, [tmp_path])),
+            patch("evalapp.commands.evaluate.EvaluationService.run_evaluation", return_value=(None, None)) as run,
+            patch("evalapp.commands.reporting.do_report") as report,
+        ):
+            result = cli_runner.invoke(main, [
+                "evaluate", "--workspace", str(tmp_path), "--samples-dir", str(tmp_path),
+                "--platform", "web",
+            ], env={"EVALAPP_TASK_RUNNER": task_runner})
+
+        run.assert_called_once()
+        report.assert_not_called()
+        assert result.exit_code == 1
+        assert "没有可评测的样本代码" in result.output
+        history = list_commands(tmp_path)
+        if task_runner is None:
+            assert len(history) == 1
+            assert history[0]["status"] == "failed"
+            assert "没有可评测的样本代码" in history[0]["error"]
+        else:
+            assert history == []
+
     def test_cli_evaluate_samples_whitebox(self, cli_runner, tmp_path):
         """白盒测试: evaluate 命令应调用 EvaluationService.run_evaluation。"""
         # 创建模拟执行计划文件
