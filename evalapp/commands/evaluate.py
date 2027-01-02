@@ -277,8 +277,7 @@ def evaluate_cmd(
             plan_store, sample_id=sample_id, sample_ids=sample_ids, platform=resolve_platform(platform) if platform else None,
         )
         if not sample_platform_tasks:
-            console.print("[red]未找到匹配的测试样本[/red]")
-            return
+            raise click.ClickException("未找到匹配的测试样本，请检查样本 ID 和目标平台")
         samples_dirs = EvaluationService.resolve_samples_dirs(plan_store, samples_dir=samples_dir)
 
     elif samples_dir is not None:
@@ -305,8 +304,7 @@ def evaluate_cmd(
             samples_dir, internal_platform, sample_ids=selection,
         )
         if not sample_platform_tasks:
-            console.print("[red]未找到匹配的测试样本[/red]")
-            return
+            raise click.ClickException("未找到匹配的测试样本，请检查样本 ID 和目标平台")
 
     else:
         raise click.UsageError(
@@ -315,8 +313,7 @@ def evaluate_cmd(
         )
 
     if not samples_dirs or not any(d.exists() for d in samples_dirs):
-        console.print("[red]无法确定样本集目录，请使用 --samples-dir 指定[/red]")
-        return
+        raise click.ClickException("无法确定样本集目录，请使用 --samples-dir 指定")
 
     run, dataset_version = do_evaluate(
         workspace, samples_dirs, sample_platform_tasks,
