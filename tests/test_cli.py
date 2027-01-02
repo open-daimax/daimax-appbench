@@ -341,8 +341,46 @@ class TestCliEvaluateSamples:
                 "--platform", "web", "--sample-id", "first", *extra_args,
             ])
 
-        assert result.exit_code == 0, result.output
+        assert result.exit_code == 1, result.output
+        assert "未找到匹配的测试样本" in result.output
         assert plan.call_args.kwargs["sample_ids"] == expected_filter
+
+    def test_empty_sample_directory_fails_before_evaluation(
+        self, cli_runner: CliRunner, tmp_path: Path,
+    ) -> None:
+        samples = tmp_path / "samples"
+        samples.mkdir()
+        with patch("evalapp.commands.evaluate.do_evaluate") as evaluate:
+            result = cli_runner.invoke(main, [
+                "evaluate", "--workspace", str(tmp_path), "--samples-dir", str(samples),
+                "--platform", "web",
+            ])
+
+        evaluate.assert_not_called()
+        assert result.exit_code == 1
+        assert "未找到匹配的测试样本" in result.output
+
+    @pytest.mark.parametrize("has_tasks", [False, True])
+    def test_unusable_execution_plan_fails_before_evaluation(
+        self, cli_runner: CliRunner, tmp_path: Path, has_tasks: bool,
+    ) -> None:
+        plan = tmp_path / "plan.yaml"
+        plan.touch()
+        with (
+            patch("evalapp.commands.evaluate.ExecPlanStore"),
+            patch("evalapp.commands.evaluate.EvaluationService") as service,
+            patch("evalapp.commands.evaluate.do_evaluate") as evaluate,
+        ):
+            service.collect_tasks_from_plan.return_value = [object()] if has_tasks else []
+            service.resolve_samples_dirs.return_value = [tmp_path / "missing"]
+            result = cli_runner.invoke(main, [
+                "evaluate", "--workspace", str(tmp_path), "--exec-plan", str(plan),
+            ])
+
+        evaluate.assert_not_called()
+        assert result.exit_code == 1
+        expected = "--samples-dir" if has_tasks else "未找到匹配的测试样本"
+        assert expected in result.output
 
     @pytest.mark.parametrize("task_runner", [None, "1"])
     def test_missing_sample_code_fails_without_report(
